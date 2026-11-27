@@ -28,8 +28,9 @@ if (!sitemap.includes('https://toolviking.com/shop/contractor-estimate-pro/')) e
 if (!contractorPage.includes('<link rel="canonical" href="https://toolviking.com/shop/contractor-estimate-pro/">')) errors.push('contractor canonical missing or wrong');
 if (!contractorPage.includes('Contractor Estimate Pro')) errors.push('contractor product name missing');
 if (!contractorPage.includes('Profit Dashboard') || !contractorPage.includes('Estimate Builder') || !contractorPage.includes('Change Orders')) errors.push('contractor product contents incomplete');
-if (!contractorPage.includes('href="#checkout-status"')) errors.push('contractor page must disclose pending checkout until a secure link is configured');
-if (/\b(Buy now|Add to cart|Checkout now)\b/i.test(contractorPage)) errors.push('contractor page implies a working purchase flow before checkout is configured');
+if (!contractorPage.includes('href="https://payhip.com/b/mjt8H"')) errors.push('contractor page missing secure Payhip checkout');
+if (!contractorPage.includes('Buy now — $19')) errors.push('contractor page missing live purchase CTA');
+if (!contractorPage.includes('<strong>Secure checkout:</strong>')) errors.push('contractor page missing secure checkout disclosure');
 
 for (const slug of ['contractor-estimate-calculator', 'job-profit-calculator', 'profit-margin-calculator', 'markup-calculator']) {
   const toolPage = read(`tools/${slug}/index.html`);

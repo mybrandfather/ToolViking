@@ -7,7 +7,7 @@ const productPath = '/shop/ai-small-business-playbook/';
 const productUrl = `${site}${productPath}`;
 const contractorPath = '/shop/contractor-estimate-pro/';
 const contractorUrl = `${site}${contractorPath}`;
-const contractorCheckoutUrl = process.env.TOOLVIKING_CONTRACTOR_CHECKOUT_URL || '#checkout-status';
+const contractorCheckoutUrl = process.env.TOOLVIKING_CONTRACTOR_CHECKOUT_URL || 'https://payhip.com/b/mjt8H';
 const contractorCheckoutReady = contractorCheckoutUrl.startsWith('https://');
 
 const catalog = JSON.parse(fs.readFileSync(path.join(root, 'data/catalog.json'), 'utf8'));
