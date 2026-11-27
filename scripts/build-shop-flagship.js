@@ -5,6 +5,10 @@ const root = path.resolve(__dirname, '..');
 const site = 'https://toolviking.com';
 const productPath = '/shop/ai-small-business-playbook/';
 const productUrl = `${site}${productPath}`;
+const contractorPath = '/shop/contractor-estimate-pro/';
+const contractorUrl = `${site}${contractorPath}`;
+const contractorCheckoutUrl = process.env.TOOLVIKING_CONTRACTOR_CHECKOUT_URL || '#checkout-status';
+const contractorCheckoutReady = contractorCheckoutUrl.startsWith('https://');
 
 const catalog = JSON.parse(fs.readFileSync(path.join(root, 'data/catalog.json'), 'utf8'));
 const tools = new Map(catalog.tools.map((tool) => [tool.slug, tool]));
@@ -24,6 +28,12 @@ const product = {
   title: 'ToolViking AI Small Business Playbook',
   subtitle: '50 Practical Ways to Use AI to Save Time, Find Customers and Run Your Business',
   price: '$14.99',
+};
+
+const contractorProduct = {
+  title: 'Contractor Estimate Pro',
+  subtitle: 'Estimate jobs, protect margin, send quotes, and track actual costs in one workbook',
+  price: '$19',
 };
 
 const sections = [
@@ -291,6 +301,60 @@ ${['lead-value-calculator','cost-per-lead-calculator','lead-conversion-calculato
 <section id="launch-status"><div class="wrap"><div class="notice"><strong>Digital product disclosure:</strong> Checkout and secure delivery are not connected yet. This page describes the planned flagship product and planned $14.99 launch price without pretending a purchase flow is live. When checkout is added, Stripe and secure delivery must be tested before production launch.</div><div class="notice shop-safety"><strong>AI safety:</strong> Do not paste confidential customer data, employee data, passwords, payment details, sensitive financial records, medical information, or proprietary business data into public AI tools. Review AI output before using it for legal, financial, contractual, employment, safety, or customer-facing decisions.</div></div></section>
 <section><div class="wrap"><div class="faq"><span class="eyebrow">Common questions</span><h2>AI Small Business Playbook FAQ</h2><details><summary>Is this a generic AI ebook?</summary><p>No. It is structured as 50 business recipes with prompts, workflows, placeholders, examples, worksheets, review steps, and links to relevant ToolViking tools.</p></details><details><summary>Who is it for?</summary><p>Entrepreneurs, freelancers, contractors, small agencies, ecommerce sellers, local service businesses, and owner-operators who need practical workflows more than AI theory.</p></details><details><summary>Can I buy it today?</summary><p>Not yet. Checkout and secure digital delivery are intentionally not connected until the product files, page, SEO, tests, and Stripe implementation plan are verified.</p></details><details><summary>Will the recipes guarantee results?</summary><p>No. They help organize work and improve execution, but results depend on the offer, market, pricing, follow-up, quality, and human review.</p></details></div></div></section>`;
 
+const contractorSchema = `<script type="application/ld+json">${JSON.stringify({
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebPage',
+      '@id': `${contractorUrl}#webpage`,
+      name: `${contractorProduct.title}: ${contractorProduct.subtitle}`,
+      description: 'A downloadable Excel and Google Sheets-compatible contractor estimating system with job costing, client quote, change-order tracking, and a profit dashboard.',
+      url: contractorUrl,
+      isPartOf: { '@type': 'WebSite', name: 'ToolViking', url: site },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${contractorUrl}#breadcrumb`,
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${site}/` },
+        { '@type': 'ListItem', position: 2, name: 'Shop', item: `${site}/shop/` },
+        { '@type': 'ListItem', position: 3, name: contractorProduct.title, item: contractorUrl },
+      ],
+    },
+    {
+      '@type': 'FAQPage',
+      '@id': `${contractorUrl}#faq`,
+      mainEntity: [
+        { '@type': 'Question', name: 'Is Contractor Estimate Pro an ebook?', acceptedAnswer: { '@type': 'Answer', text: 'No. It is a working spreadsheet system with formulas, editable inputs, a client quote, job-cost tracking, change orders, and a dashboard.' } },
+        { '@type': 'Question', name: 'Does it work with Google Sheets?', acceptedAnswer: { '@type': 'Answer', text: 'Yes. The delivered XLSX file can be uploaded to Google Drive and opened with Google Sheets. Microsoft Excel is also supported.' } },
+        { '@type': 'Question', name: 'Can I send the quote to a customer?', acceptedAnswer: { '@type': 'Answer', text: 'Yes. Update the company and project information, review the estimate, then export or print the Client Quote tab as a PDF.' } },
+      ],
+    },
+  ],
+})}</script>`;
+
+const contractorBody = `
+<section class="hero shop-hero"><div class="wrap">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span>›</span><a href="/shop/">Shop</a><span>›</span><span aria-current="page">Contractor Estimate Pro</span></nav>
+<div class="eyebrow">Working spreadsheet system</div>
+<h1>Contractor Estimate Pro<br><span class="accent">Price the job before the job prices you.</span></h1>
+<p>Build a detailed estimate, check markup and margin, create a client-ready quote, track actual costs, and manage approved change orders in one reusable workbook.</p>
+<div class="actions"><a class="btn" href="${contractorCheckoutUrl}">${contractorCheckoutReady ? `Buy now — ${contractorProduct.price}` : 'Checkout setup in progress'}</a><a class="btn secondary" href="#inside">See what is included</a></div>
+<div class="trust-row"><span>One-time purchase</span><span>Excel and Google Sheets compatible</span><span>Instant digital delivery after checkout</span></div>
+</div></section>
+<section class="shop-product-visual"><div class="wrap product-grid"><article class="product-main"><img class="product-preview" src="/assets/contractor-estimate-pro-preview.png" alt="Contractor Estimate Pro dashboard showing estimated cost, customer price, profit margin, actual costs, and approved changes"></article><aside class="product-side"><div class="stat-card"><span class="tag">Launch price</span><strong>${contractorProduct.price}</strong><p class="muted">One-time single-business license.</p></div><div class="stat-card"><span class="tag">Format</span><strong>XLSX</strong><p class="muted">Open in Excel or upload to Google Sheets.</p></div></aside></div></section>
+<section id="inside"><div class="wrap"><div class="section-head"><div><span class="eyebrow">Inside the system</span><h2>Six connected tabs for the full estimating workflow.</h2></div><p>Editable inputs are highlighted. Totals, margins, quote amounts, variances, and dashboard values calculate automatically.</p></div><div class="shop-section-grid contractor-feature-grid">
+<article class="shop-section-card"><span class="tag">01</span><h3>Profit Dashboard</h3><p>Review estimated cost, customer price, margin, actual costs, and approved changes.</p></article>
+<article class="shop-section-card"><span class="tag">02</span><h3>Estimate Builder</h3><p>Price labor, materials, equipment, subcontractors, permits, disposal, travel, and other costs.</p></article>
+<article class="shop-section-card"><span class="tag">03</span><h3>Client Quote</h3><p>Create a clean customer-facing estimate that can be printed or exported as a PDF.</p></article>
+<article class="shop-section-card"><span class="tag">04</span><h3>Job Cost Tracker</h3><p>Compare the working budget with real supplier, labor, permit, and project costs.</p></article>
+<article class="shop-section-card"><span class="tag">05</span><h3>Change Orders</h3><p>Track added scope, markup, approval, invoicing, and payment status separately.</p></article>
+<article class="shop-section-card"><span class="tag">06</span><h3>Setup & Cost Library</h3><p>Store company information, rates, markup, target margin, overhead, tax, and reusable costs.</p></article>
+</div></div></section>
+<section class="product-band"><div class="wrap product-grid"><article class="product-main"><span class="eyebrow">Built for practical use</span><h2>Replace the sample project and reuse the workbook for every estimate.</h2><ul class="check-list"><li>30 estimate line items</li><li>50 job-cost entries</li><li>30 change-order entries</li><li>Markup and margin shown separately</li><li>Client-ready quote sheet</li><li>Single-business customer license</li></ul></article><aside class="product-main"><span class="eyebrow">Best for</span><h2>Small contractors and service businesses.</h2><p class="muted">Designed for owner-operators, remodelers, handymen, painters, roofers, HVAC teams, plumbers, electricians, landscapers, cleaners, and other project-based service businesses.</p><div class="actions"><a class="btn secondary" href="/tools/job-profit-calculator/">Try the free Job Profit Calculator</a></div></aside></div></section>
+<section id="checkout-status"><div class="wrap"><div class="notice"><strong>${contractorCheckoutReady ? 'Secure checkout:' : 'Checkout status:'}</strong> ${contractorCheckoutReady ? 'Your purchase is processed by our secure checkout provider. The product download is delivered after payment.' : 'The finished product file is ready. Secure checkout and automatic delivery are being connected before sales open; no payment is being collected on this page yet.'}</div></div></section>
+<section><div class="wrap"><div class="faq"><span class="eyebrow">Common questions</span><h2>Contractor Estimate Pro FAQ</h2><details><summary>Is this an ebook?</summary><p>No. It is a working spreadsheet system with formulas, editable inputs, a client quote, job-cost tracking, change orders, and a dashboard.</p></details><details><summary>Does it work with Google Sheets?</summary><p>Yes. Upload the delivered XLSX file to Google Drive and open it with Google Sheets. It also works in Microsoft Excel.</p></details><details><summary>Can I send the quote to a customer?</summary><p>Yes. Update the company and project information, review all amounts, then export or print the Client Quote tab as a PDF.</p></details><details><summary>Can I resell the workbook?</summary><p>No. The standard purchase includes a single-business usage license. It does not include redistribution or resale rights.</p></details><details><summary>Does it replace accounting or estimating software?</summary><p>No. It is an organizational and calculation tool. Verify costs, taxes, contracts, permits, insurance requirements, and customer documents before use.</p></details></div></div></section>`;
+
 const shopBody = `<section class="hero shop-hero"><div class="wrap">
 <div class="breadcrumb"><a href="/">Home</a><span>›</span><span aria-current="page">Shop</span></div>
 <div class="eyebrow">ToolViking Shop</div><h1>One excellent product first.<br><span class="accent">Not a generic ebook store.</span></h1>
@@ -314,11 +378,25 @@ ${[
 </div></div></section>
 <section class="product-band"><div class="wrap product-grid"><div class="product-main"><span class="eyebrow">The ToolViking difference</span><h2>The guide teaches the system. The tools help users do the work.</h2><p class="muted">The first product is designed to send readers back into calculators, planners, and checkers instead of leaving them with a PDF they read once and forget.</p><div class="actions"><a class="btn" href="${productPath}">Open flagship page</a><a class="btn secondary" href="/tools/">Explore free tools</a></div></div><div class="product-side"><div class="stat-card"><span class="tag">Launch focus</span><strong>1</strong><p class="muted">One polished flagship before more products.</p></div><div class="stat-card"><span class="tag">Recipes</span><strong>50</strong><p class="muted">Mapped to existing ToolViking tools.</p></div></div></div></section>`;
 
+const activeShopBody = `<section class="hero shop-hero"><div class="wrap">
+<div class="breadcrumb"><a href="/">Home</a><span>›</span><span aria-current="page">Shop</span></div>
+<div class="eyebrow">ToolViking Shop</div><h1>Working business systems.<br><span class="accent">Built to be used, not just read.</span></h1>
+<p>Download practical spreadsheets, dashboards, and workflow systems that extend ToolViking's free calculators into repeatable business operations.</p>
+<div class="trust-row"><span>Functional downloads</span><span>One-time pricing</span><span>Free tools before paid products</span></div>
+</div></section>
+<section class="shop-intro"><div class="wrap"><article class="product-main flagship-product"><span class="eyebrow">First working product</span><h2>${contractorProduct.title}</h2><p class="muted"><strong>${contractorProduct.subtitle}.</strong> A reusable Excel and Google Sheets-compatible system for contractors and project-based service businesses.</p><div class="shop-meta"><span>Launch price</span><strong>${contractorProduct.price}</strong></div><div class="shop-includes"><span>Profit dashboard</span><span>Estimate builder</span><span>Client quote</span><span>Job costs</span><span>Change orders</span><span>Cost library</span></div><div class="actions"><a class="btn" href="${contractorPath}">View Contractor Estimate Pro</a><a class="btn secondary" href="/tools/job-profit-calculator/">Try the free calculator</a></div></article><div class="notice"><strong>Launch status:</strong> The product file is finished. Secure checkout and automatic delivery are the remaining steps before payment opens.</div></div></section>
+<section><div class="wrap"><div class="section-head"><div><span class="eyebrow">Next products</span><h2>A focused product roadmap.</h2></div><p>New products will be released only after the first product's checkout, delivery, and customer workflow are verified.</p></div><div class="shop-grid">
+<article class="shop-card future-card"><div class="shop-card-top"><span class="shop-number">02</span><span class="shop-status">Prepared</span></div><span class="tag">Small business</span><h3>AI Small Business Playbook</h3><p>50 task-based AI workflows, prompts, worksheets, review steps, and links to ToolViking tools.</p><div class="actions"><a class="btn secondary" href="${productPath}">Preview product</a></div></article>
+<article class="shop-card future-card"><div class="shop-card-top"><span class="shop-number">03</span><span class="shop-status">Future</span></div><span class="tag">Sales</span><h3>Lead Tracker & Follow-Up System</h3><p>A lightweight spreadsheet CRM for leads, pipeline status, follow-up dates, and conversion review.</p><div class="shop-includes"><span>Roadmap</span></div></article>
+<article class="shop-card future-card"><div class="shop-card-top"><span class="shop-number">04</span><span class="shop-status">Future</span></div><span class="tag">Finance</span><h3>Small-Business Cash Flow System</h3><p>Track income, expenses, bills, runway, monthly profit, and near-term cash pressure.</p><div class="shop-includes"><span>Roadmap</span></div></article>
+</div></div></section>
+<section class="product-band"><div class="wrap product-grid"><div class="product-main"><span class="eyebrow">Product-led shop</span><h2>Each paid system starts with a useful free tool.</h2><p class="muted">Contractor Estimate Pro extends the Job Profit, Contractor Estimate, Markup, and Profit Margin calculators into a reusable workflow that can save and track real projects.</p><div class="actions"><a class="btn" href="${contractorPath}">Open product page</a><a class="btn secondary" href="/tools/contractor-calculators/">Explore contractor tools</a></div></div><div class="product-side"><div class="stat-card"><span class="tag">Available first</span><strong>1</strong><p class="muted">One complete system before catalog expansion.</p></div><div class="stat-card"><span class="tag">Workbook tabs</span><strong>6</strong><p class="muted">Connected estimating and job-cost workflow.</p></div></div></div></section>`;
+
 const shopHtml = layout({
-  title: 'ToolViking Shop - AI Small Business Playbook',
-  description: 'The ToolViking Shop starts with one flagship product: an AI Small Business Playbook with 50 practical recipes, prompts, worksheets, and ToolViking tool links.',
+  title: 'ToolViking Shop - Business Spreadsheets & Systems',
+  description: 'Shop practical ToolViking business systems, starting with Contractor Estimate Pro for job estimating, profit, quotes, costs, and change orders.',
   canonical: `${site}/shop/`,
-  body: shopBody,
+  body: activeShopBody,
 });
 
 const productHtml = layout({
@@ -327,6 +405,14 @@ const productHtml = layout({
   canonical: productUrl,
   schema: productSchema,
   body: productBody,
+});
+
+const contractorHtml = layout({
+  title: 'Contractor Estimate Spreadsheet & Job Costing System | ToolViking',
+  description: 'Build estimates, calculate markup and margin, create client quotes, track job costs, and manage change orders with Contractor Estimate Pro.',
+  canonical: contractorUrl,
+  schema: contractorSchema,
+  body: contractorBody,
 });
 
 const ensureDir = (filePath) => fs.mkdirSync(path.dirname(filePath), { recursive: true });
@@ -338,6 +424,7 @@ const write = (relative, content) => {
 
 write('shop/index.html', shopHtml);
 write('shop/ai-small-business-playbook/index.html', productHtml);
+write('shop/contractor-estimate-pro/index.html', contractorHtml);
 write('shop/ai-small-business-playbook/PLAYBOOK.md', fullPlaybook);
 
 const sitemapPath = path.join(root, 'sitemap.xml');
@@ -345,6 +432,11 @@ let sitemap = fs.readFileSync(sitemapPath, 'utf8');
 const productLoc = `<url><loc>${productUrl}</loc></url>`;
 if (!sitemap.includes(productUrl)) {
   sitemap = sitemap.replace('</urlset>', `${productLoc}</urlset>`);
+  fs.writeFileSync(sitemapPath, sitemap, 'utf8');
+}
+const contractorLoc = `<url><loc>${contractorUrl}</loc></url>`;
+if (!sitemap.includes(contractorUrl)) {
+  sitemap = sitemap.replace('</urlset>', `${contractorLoc}</urlset>`);
   fs.writeFileSync(sitemapPath, sitemap, 'utf8');
 }
 
@@ -359,6 +451,7 @@ const ctaSlugs = [
   'cpm-calculator',
   'email-subject-checker',
   'profit-margin-calculator',
+  'markup-calculator',
   'hourly-rate-calculator',
   'freelance-project-rate-calculator',
   'contractor-estimate-calculator',
@@ -379,13 +472,22 @@ const ctaSlugs = [
   'utm-builder',
 ];
 
+const contractorCtaSlugs = new Set([
+  'contractor-estimate-calculator',
+  'job-profit-calculator',
+  'profit-margin-calculator',
+  'markup-calculator',
+]);
+
 const cta = `<section class="playbook-cta" data-shop-cta><div class="wrap"><div class="playbook-cta-box"><div><span class="eyebrow">Use this in a real workflow</span><h2>Want the complete AI small-business system?</h2><p class="muted">The ToolViking AI Small Business Playbook turns this kind of tool into 50 practical recipes with prompts, worksheets, review steps, and direct links back to ToolViking calculators.</p></div><a class="btn secondary" href="${productPath}">See the playbook →</a></div></div></section>`;
+const contractorCta = `<section class="playbook-cta" data-shop-cta><div class="wrap"><div class="playbook-cta-box"><div><span class="eyebrow">Turn this calculation into a working system</span><h2>Estimate, quote, and track the entire job.</h2><p class="muted">Contractor Estimate Pro combines job pricing, markup, margin, a client-ready quote, actual cost tracking, and change orders in one reusable spreadsheet.</p></div><a class="btn secondary" href="${contractorPath}">See Contractor Estimate Pro →</a></div></div></section>`;
 
 for (const slug of ctaSlugs) {
   const file = path.join(root, 'tools', slug, 'index.html');
   if (!fs.existsSync(file)) throw new Error(`CTA target page missing: ${slug}`);
   let html = fs.readFileSync(file, 'utf8').replace(/<section class="playbook-cta" data-shop-cta>[\s\S]*?<\/section>/, '');
-  html = html.replace('<section class="category-return-section">', `${cta}<section class="category-return-section">`);
+  const contextualCta = contractorCtaSlugs.has(slug) ? contractorCta : cta;
+  html = html.replace('<section class="category-return-section">', `${contextualCta}<section class="category-return-section">`);
   fs.writeFileSync(file, html, 'utf8');
 }
 

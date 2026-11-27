@@ -9,6 +9,7 @@ const exists = (relative) => fs.existsSync(path.join(root, relative));
 
 const shop = read('shop/index.html');
 const page = read('shop/ai-small-business-playbook/index.html');
+const contractorPage = read('shop/contractor-estimate-pro/index.html');
 const playbook = read('shop/ai-small-business-playbook/PLAYBOOK.md');
 const sitemap = read('sitemap.xml');
 
@@ -19,6 +20,21 @@ if (!page.includes('<link rel="canonical" href="https://toolviking.com/shop/ai-s
 if (!page.includes('Planned price $14.99')) errors.push('planned price CTA missing');
 if (!page.includes('Checkout and secure delivery are not connected yet')) errors.push('checkout disclosure missing');
 if (/\b(Buy now|Add to cart|Checkout now|Secure checkout|Download instantly)\b/i.test(page)) errors.push('page implies a working purchase flow');
+
+if (!exists('shop/contractor-estimate-pro/index.html')) errors.push('missing contractor product page');
+if (!exists('assets/contractor-estimate-pro-preview.png')) errors.push('missing contractor product preview image');
+if (!shop.includes('/shop/contractor-estimate-pro/')) errors.push('shop page does not link to contractor product');
+if (!sitemap.includes('https://toolviking.com/shop/contractor-estimate-pro/')) errors.push('sitemap missing contractor product URL');
+if (!contractorPage.includes('<link rel="canonical" href="https://toolviking.com/shop/contractor-estimate-pro/">')) errors.push('contractor canonical missing or wrong');
+if (!contractorPage.includes('Contractor Estimate Pro')) errors.push('contractor product name missing');
+if (!contractorPage.includes('Profit Dashboard') || !contractorPage.includes('Estimate Builder') || !contractorPage.includes('Change Orders')) errors.push('contractor product contents incomplete');
+if (!contractorPage.includes('href="#checkout-status"')) errors.push('contractor page must disclose pending checkout until a secure link is configured');
+if (/\b(Buy now|Add to cart|Checkout now)\b/i.test(contractorPage)) errors.push('contractor page implies a working purchase flow before checkout is configured');
+
+for (const slug of ['contractor-estimate-calculator', 'job-profit-calculator', 'profit-margin-calculator', 'markup-calculator']) {
+  const toolPage = read(`tools/${slug}/index.html`);
+  if (!toolPage.includes('/shop/contractor-estimate-pro/')) errors.push(`${slug} missing contractor product CTA`);
+}
 
 const recipeCount = (playbook.match(/^### \d+\. /gm) || []).length;
 if (recipeCount !== 50) errors.push(`expected 50 recipes, found ${recipeCount}`);
