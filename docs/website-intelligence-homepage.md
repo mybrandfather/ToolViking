@@ -1,0 +1,8 @@
+# Website Intelligence flagship homepage
+
+Preserve existing static site, all indexed URLs, tools, content and footer destinations. Homepage order: hero with real URL scanner (Discover What’s Holding Your Website Back.; Scan My Website — Free), interactive explicitly labeled sample report, five analysis categories, three-step how it works, pricing, existing categorized tools, FAQ, final scan CTA, existing footer. Primary nav: Home | Website Intelligence | Free Tools | Pricing | Blog | Sign In. Keep dashboards, skills, shop and about accessible through existing content and footer. Blog and Sign In must not link to nonexistent or simulated functionality; implement real destinations before release. Keep /website-intelligence/ as dedicated canonical product page with shared scanner. Preserve sitemap entries and existing SEO content; update homepage metadata carefully. Prioritize free scan and $19 one-time audit, then recurring monitoring. Do not advertise unavailable features as active.
+
+## Release gates
+Real server-side scanner, public HTTP(S) only, DNS/IP validation and connection pinning, redirect validation, robots restrictions, time and size budgets, durable rate limits and bot protection, deterministic evidence and explicit incomplete checks, PageSpeed integration, accessible results, controlled security fixtures and regression tests. No fabricated production findings. Payment and PDF delivery must be verified before enabling paid audit. No production deployment or merge before founder approval.
+
+This document is a specification, not an implementation. Existing site is static; add isolated backend rather than migrate all tools. Provider credentials, quotas, costs and preview runtime still need verification.
