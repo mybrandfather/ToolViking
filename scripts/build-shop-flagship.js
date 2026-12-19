@@ -7,8 +7,13 @@ const productPath = '/shop/ai-small-business-playbook/';
 const productUrl = `${site}${productPath}`;
 const contractorPath = '/shop/contractor-estimate-pro/';
 const contractorUrl = `${site}${contractorPath}`;
-const contractorCheckoutUrl = process.env.TOOLVIKING_CONTRACTOR_CHECKOUT_URL || 'https://payhip.com/b/mjt8H';
-const contractorCheckoutReady = contractorCheckoutUrl.startsWith('https://');
+const candidateCheckoutUrl = process.env.TOOLVIKING_CONTRACTOR_CHECKOUT_URL ?? 'https://payhip.com/b/mjt8H';
+let contractorCheckoutUrl = '';
+try {
+  const url = new URL(candidateCheckoutUrl);
+  if (url.protocol === 'https:' && url.hostname === 'payhip.com' && /^\/b\/[a-zA-Z0-9]+\/?$/.test(url.pathname) && !url.username && !url.password && !url.port) contractorCheckoutUrl = url.href;
+} catch { /* An invalid or empty link keeps this a preview. */ }
+const contractorCheckoutReady = Boolean(contractorCheckoutUrl);
 
 const catalog = JSON.parse(fs.readFileSync(path.join(root, 'data/catalog.json'), 'utf8'));
 const tools = new Map(catalog.tools.map((tool) => [tool.slug, tool]));
@@ -339,10 +344,16 @@ const contractorBody = `
 <div class="eyebrow">Working spreadsheet system</div>
 <h1>Contractor Estimate Pro<br><span class="accent">Price the job before the job prices you.</span></h1>
 <p>Build a detailed estimate, check markup and margin, create a client-ready quote, track actual costs, and manage approved change orders in one reusable workbook.</p>
-<div class="actions"><a class="btn" href="${contractorCheckoutUrl}">${contractorCheckoutReady ? `Buy now — ${contractorProduct.price}` : 'Checkout setup in progress'}</a><a class="btn secondary" href="#inside">See what is included</a></div>
-<div class="trust-row"><span>One-time purchase</span><span>Excel and Google Sheets compatible</span><span>Instant digital delivery after checkout</span></div>
+<div class="actions">${contractorCheckoutReady ? `<a class="btn" href="${esc(contractorCheckoutUrl)}">Buy now — ${contractorProduct.price}</a>` : ''}<a class="btn ${contractorCheckoutReady ? 'secondary' : ''}" href="#sample-estimate">See an example estimate</a></div>
+<div class="trust-row"><span>One-time pricing</span><span>Excel and Google Sheets compatible</span>${contractorCheckoutReady ? '<span>Checkout on Payhip</span>' : '<span>Product preview</span>'}</div>
 </div></section>
 <section class="shop-product-visual"><div class="wrap product-grid"><article class="product-main"><img class="product-preview" src="/assets/contractor-estimate-pro-preview.png" alt="Contractor Estimate Pro dashboard showing estimated cost, customer price, profit margin, actual costs, and approved changes"></article><aside class="product-side"><div class="stat-card"><span class="tag">Launch price</span><strong>${contractorProduct.price}</strong><p class="muted">One-time single-business license.</p></div><div class="stat-card"><span class="tag">Format</span><strong>XLSX</strong><p class="muted">Open in Excel or upload to Google Sheets.</p></div></aside></div></section>
+<section id="sample-estimate" aria-labelledby="sample-estimate-title"><div class="wrap">
+<div class="section-head"><div><span class="eyebrow">Fictional project example</span><h2 id="sample-estimate-title">What the client sees vs. what you track.</h2></div><p>Illustrative numbers, not a quote or a screenshot of the workbook.</p></div>
+<div class="shop-section-grid contractor-feature-grid">
+<article class="shop-section-card"><span class="tag">Client quote</span><h3>Residential deck replacement</h3><ul class="check-list"><li>Remove the existing deck, install new decking and railing, and haul away debris.</li><li><strong>Quoted total: $18,000</strong></li></ul></article>
+<article class="shop-section-card"><span class="tag">Internal profit view</span><h3>Estimated profit: $5,750</h3><ul class="check-list"><li>Labor $6,200 · Materials $4,800</li><li>Overhead $900 · Other costs $350</li><li>Total costs $12,250 · Profit margin 31.94%</li></ul></article>
+</div></div></section>
 <section id="inside"><div class="wrap"><div class="section-head"><div><span class="eyebrow">Inside the system</span><h2>Six connected tabs for the full estimating workflow.</h2></div><p>Editable inputs are highlighted. Totals, margins, quote amounts, variances, and dashboard values calculate automatically.</p></div><div class="shop-section-grid contractor-feature-grid">
 <article class="shop-section-card"><span class="tag">01</span><h3>Profit Dashboard</h3><p>Review estimated cost, customer price, margin, actual costs, and approved changes.</p></article>
 <article class="shop-section-card"><span class="tag">02</span><h3>Estimate Builder</h3><p>Price labor, materials, equipment, subcontractors, permits, disposal, travel, and other costs.</p></article>
@@ -352,7 +363,7 @@ const contractorBody = `
 <article class="shop-section-card"><span class="tag">06</span><h3>Setup & Cost Library</h3><p>Store company information, rates, markup, target margin, overhead, tax, and reusable costs.</p></article>
 </div></div></section>
 <section class="product-band"><div class="wrap product-grid"><article class="product-main"><span class="eyebrow">Built for practical use</span><h2>Replace the sample project and reuse the workbook for every estimate.</h2><ul class="check-list"><li>30 estimate line items</li><li>50 job-cost entries</li><li>30 change-order entries</li><li>Markup and margin shown separately</li><li>Client-ready quote sheet</li><li>Single-business customer license</li></ul></article><aside class="product-main"><span class="eyebrow">Best for</span><h2>Small contractors and service businesses.</h2><p class="muted">Designed for owner-operators, remodelers, handymen, painters, roofers, HVAC teams, plumbers, electricians, landscapers, cleaners, and other project-based service businesses.</p><div class="actions"><a class="btn secondary" href="/tools/job-profit-calculator/">Try the free Job Profit Calculator</a></div></aside></div></section>
-<section id="checkout-status"><div class="wrap"><div class="notice"><strong>${contractorCheckoutReady ? 'Secure checkout:' : 'Checkout status:'}</strong> ${contractorCheckoutReady ? 'Your purchase is processed by our secure checkout provider. The product download is delivered after payment.' : 'The finished product file is ready. Secure checkout and automatic delivery are being connected before sales open; no payment is being collected on this page yet.'}</div></div></section>
+<section id="checkout-status"><div class="wrap"><div class="notice"><strong>${contractorCheckoutReady ? 'Secure checkout:' : 'Checkout status:'}</strong> ${contractorCheckoutReady ? 'The purchase link opens Payhip. Review the order details there before paying.' : 'The finished product file is ready. Secure checkout and automatic delivery are being connected before sales open; no payment is being collected on this page yet.'}</div></div></section>
 <section><div class="wrap"><div class="faq"><span class="eyebrow">Common questions</span><h2>Contractor Estimate Pro FAQ</h2><details><summary>Is this an ebook?</summary><p>No. It is a working spreadsheet system with formulas, editable inputs, a client quote, job-cost tracking, change orders, and a dashboard.</p></details><details><summary>Does it work with Google Sheets?</summary><p>Yes. Upload the delivered XLSX file to Google Drive and open it with Google Sheets. It also works in Microsoft Excel.</p></details><details><summary>Can I send the quote to a customer?</summary><p>Yes. Update the company and project information, review all amounts, then export or print the Client Quote tab as a PDF.</p></details><details><summary>Can I resell the workbook?</summary><p>No. The standard purchase includes a single-business usage license. It does not include redistribution or resale rights.</p></details><details><summary>Does it replace accounting or estimating software?</summary><p>No. It is an organizational and calculation tool. Verify costs, taxes, contracts, permits, insurance requirements, and customer documents before use.</p></details></div></div></section>`;
 
 const shopBody = `<section class="hero shop-hero"><div class="wrap">
@@ -384,8 +395,8 @@ const activeShopBody = `<section class="hero shop-hero"><div class="wrap">
 <p>Download practical spreadsheets, dashboards, and workflow systems that extend ToolViking's free calculators into repeatable business operations.</p>
 <div class="trust-row"><span>Functional downloads</span><span>One-time pricing</span><span>Free tools before paid products</span></div>
 </div></section>
-<section class="shop-intro"><div class="wrap"><article class="product-main flagship-product"><span class="eyebrow">First working product</span><h2>${contractorProduct.title}</h2><p class="muted"><strong>${contractorProduct.subtitle}.</strong> A reusable Excel and Google Sheets-compatible system for contractors and project-based service businesses.</p><div class="shop-meta"><span>Launch price</span><strong>${contractorProduct.price}</strong></div><div class="shop-includes"><span>Profit dashboard</span><span>Estimate builder</span><span>Client quote</span><span>Job costs</span><span>Change orders</span><span>Cost library</span></div><div class="actions"><a class="btn" href="${contractorPath}">View Contractor Estimate Pro</a><a class="btn secondary" href="/tools/job-profit-calculator/">Try the free calculator</a></div></article><div class="notice"><strong>Launch status:</strong> The product file is finished. Secure checkout and automatic delivery are the remaining steps before payment opens.</div></div></section>
-<section><div class="wrap"><div class="section-head"><div><span class="eyebrow">Next products</span><h2>A focused product roadmap.</h2></div><p>New products will be released only after the first product's checkout, delivery, and customer workflow are verified.</p></div><div class="shop-grid">
+<section class="shop-intro"><div class="wrap"><article class="product-main flagship-product"><span class="eyebrow">First working product</span><h2>${contractorProduct.title}</h2><p class="muted"><strong>${contractorProduct.subtitle}.</strong> A reusable Excel and Google Sheets-compatible system for contractors and project-based service businesses.</p><div class="shop-meta"><span>${contractorCheckoutReady ? 'One-time price' : 'Planned price'}</span><strong>${contractorProduct.price}</strong></div><div class="shop-includes"><span>Profit dashboard</span><span>Estimate builder</span><span>Client quote</span><span>Job costs</span><span>Change orders</span><span>Cost library</span></div><div class="actions"><a class="btn" href="${contractorPath}">View Contractor Estimate Pro</a><a class="btn secondary" href="/tools/job-profit-calculator/">Try the free calculator</a></div></article><div class="notice">${contractorCheckoutReady ? '<strong>How to buy:</strong> Open the product page to see the workbook and continue to Payhip.' : '<strong>Checkout status:</strong> This workbook is available to preview. Checkout isn’t open yet.'}</div></div></section>
+<section><div class="wrap"><div class="section-head"><div><span class="eyebrow">Next products</span><h2>A focused product roadmap.</h2></div><p>The products below are previews or future releases, not items you can purchase today.</p></div><div class="shop-grid">
 <article class="shop-card future-card"><div class="shop-card-top"><span class="shop-number">02</span><span class="shop-status">Prepared</span></div><span class="tag">Small business</span><h3>AI Small Business Playbook</h3><p>50 task-based AI workflows, prompts, worksheets, review steps, and links to ToolViking tools.</p><div class="actions"><a class="btn secondary" href="${productPath}">Preview product</a></div></article>
 <article class="shop-card future-card"><div class="shop-card-top"><span class="shop-number">03</span><span class="shop-status">Future</span></div><span class="tag">Sales</span><h3>Lead Tracker & Follow-Up System</h3><p>A lightweight spreadsheet CRM for leads, pipeline status, follow-up dates, and conversion review.</p><div class="shop-includes"><span>Roadmap</span></div></article>
 <article class="shop-card future-card"><div class="shop-card-top"><span class="shop-number">04</span><span class="shop-status">Future</span></div><span class="tag">Finance</span><h3>Small-Business Cash Flow System</h3><p>Track income, expenses, bills, runway, monthly profit, and near-term cash pressure.</p><div class="shop-includes"><span>Roadmap</span></div></article>
@@ -480,14 +491,23 @@ const contractorCtaSlugs = new Set([
 ]);
 
 const cta = `<section class="playbook-cta" data-shop-cta><div class="wrap"><div class="playbook-cta-box"><div><span class="eyebrow">Use this in a real workflow</span><h2>Want the complete AI small-business system?</h2><p class="muted">The ToolViking AI Small Business Playbook turns this kind of tool into 50 practical recipes with prompts, worksheets, review steps, and direct links back to ToolViking calculators.</p></div><a class="btn secondary" href="${productPath}">See the playbook →</a></div></div></section>`;
-const contractorCta = `<section class="playbook-cta" data-shop-cta><div class="wrap"><div class="playbook-cta-box"><div><span class="eyebrow">Turn this calculation into a working system</span><h2>Estimate, quote, and track the entire job.</h2><p class="muted">Contractor Estimate Pro combines job pricing, markup, margin, a client-ready quote, actual cost tracking, and change orders in one reusable spreadsheet.</p></div><a class="btn secondary" href="${contractorPath}">See Contractor Estimate Pro →</a></div></div></section>`;
+const contractorCta = `<section class="playbook-cta" data-shop-cta><div class="wrap"><div class="playbook-cta-box"><div><span class="eyebrow">Optional Excel workbook</span><h2>Turn this estimate into a client-ready quote.</h2><p class="muted">Use Contractor Estimate Pro to price the job, track actual costs, and manage change orders after you send the quote.</p></div><a class="btn secondary" href="${contractorPath}">See workbook${contractorCheckoutReady ? ` · ${contractorProduct.price}` : ' preview'} →</a></div></div></section>`;
 
 for (const slug of ctaSlugs) {
   const file = path.join(root, 'tools', slug, 'index.html');
   if (!fs.existsSync(file)) throw new Error(`CTA target page missing: ${slug}`);
   let html = fs.readFileSync(file, 'utf8').replace(/<section class="playbook-cta" data-shop-cta>[\s\S]*?<\/section>/, '');
-  const contextualCta = contractorCtaSlugs.has(slug) ? contractorCta : cta;
-  html = html.replace('<section class="category-return-section">', `${contextualCta}<section class="category-return-section">`);
+  if (contractorCtaSlugs.has(slug)) {
+    const appStart = html.indexOf('id="tool-app"');
+    const appEnd = html.indexOf('</section>', appStart);
+    if (appStart < 0 || appEnd < 0) throw new Error(`Calculator section missing on ${slug}`);
+    const insertAt = appEnd + '</section>'.length;
+    html = html.slice(0, insertAt) + contractorCta + html.slice(insertAt);
+  } else {
+    const anchor = '<section class="category-return-section">';
+    if (html.split(anchor).length !== 2) throw new Error(`Expected exactly one CTA anchor on ${slug}`);
+    html = html.replace(anchor, `${cta}${anchor}`);
+  }
   fs.writeFileSync(file, html, 'utf8');
 }
 

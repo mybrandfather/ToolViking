@@ -30,11 +30,23 @@ if (!contractorPage.includes('Contractor Estimate Pro')) errors.push('contractor
 if (!contractorPage.includes('Profit Dashboard') || !contractorPage.includes('Estimate Builder') || !contractorPage.includes('Change Orders')) errors.push('contractor product contents incomplete');
 if (!contractorPage.includes('href="https://payhip.com/b/mjt8H"')) errors.push('contractor page missing secure Payhip checkout');
 if (!contractorPage.includes('Buy now — $19')) errors.push('contractor page missing live purchase CTA');
-if (!contractorPage.includes('<strong>Secure checkout:</strong>')) errors.push('contractor page missing secure checkout disclosure');
+if (!contractorPage.includes('<strong>Secure checkout:</strong>')) errors.push('contractor page missing checkout disclosure');
+if (!shop.includes('Open the product page to see the workbook and continue to Payhip.') || shop.includes('remaining steps before payment opens')) errors.push('shop implies checkout is still pending');
+if (!contractorPage.includes('href="#sample-estimate"') || !contractorPage.includes('id="sample-estimate"') ||
+    !contractorPage.includes('Fictional project example') || !contractorPage.includes('Estimated profit: $5,750')) errors.push('clearly labeled quote/profit example missing');
+const home = read('index.html');
+if (!home.includes('id="contractor-start"') || !home.includes('href="/tools/job-profit-calculator/">Calculate job profit for free')) errors.push('homepage contractor entry point missing');
 
 for (const slug of ['contractor-estimate-calculator', 'job-profit-calculator', 'profit-margin-calculator', 'markup-calculator']) {
   const toolPage = read(`tools/${slug}/index.html`);
-  if (!toolPage.includes('/shop/contractor-estimate-pro/')) errors.push(`${slug} missing contractor product CTA`);
+  const appIndex = toolPage.indexOf('id="tool-app"');
+  const ctaIndex = toolPage.indexOf('data-shop-cta');
+  const appEnd = toolPage.indexOf('</section>', appIndex);
+  const afterApp = toolPage.slice(appEnd + '</section>'.length);
+  if (appIndex < 0 || appEnd < 0 || ctaIndex <= appEnd ||
+      !afterApp.startsWith('<section class="playbook-cta" data-shop-cta>') ||
+      (toolPage.match(/data-shop-cta/g) || []).length !== 1 ||
+      !afterApp.split('</section>', 1)[0].includes('/shop/contractor-estimate-pro/')) errors.push(`${slug} needs exactly one contractor CTA immediately after the calculator`);
 }
 
 const recipeCount = (playbook.match(/^### \d+\. /gm) || []).length;
